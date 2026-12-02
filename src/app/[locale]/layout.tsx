@@ -24,6 +24,9 @@ export const generateMetadata = async ({
   return {
     title: t("AppName"),
     description: "visualize traffic safety data in Halton Region",
+    keywords: (t("MetaKeywords", { returnObjects: true }) as string[]).join(
+      ", ",
+    ),
   };
 };
 
