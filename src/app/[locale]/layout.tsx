@@ -7,6 +7,7 @@ import Providers from "../Providers";
 import { StaticValuesProvider } from "../StaticValuesContext";
 import { getStaticValues } from "../serverUtil";
 import i18nConfig from "@/i18nConfig";
+import { joinKeywords } from "@/lib/metaKeywords";
 
 const poppins = Poppins({
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
@@ -24,9 +25,7 @@ export const generateMetadata = async ({
   return {
     title: t("AppName"),
     description: "visualize traffic safety data in Halton Region",
-    keywords: (t("MetaKeywords", { returnObjects: true }) as string[]).join(
-      ", ",
-    ),
+    keywords: joinKeywords(t("MetaKeywords", { returnObjects: true })),
   };
 };
 

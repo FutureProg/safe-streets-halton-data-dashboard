@@ -1,7 +1,12 @@
 {
   "AppName": "Tableau de bord Rues sécuritaires",
   "AppTitle": "Tableau de bord Rues sécuritaires",
-  "MetaKeywords": "sécurité routière, Halton, données de collision, incidents routiers",
+  "MetaKeywords": [
+    "sécurité routière",
+    "Halton",
+    "données de collision",
+    "incidents routiers"
+  ],
   "IncidentType": "Type d'incident",
   "StartDate": "Date de début",
   "EndDate": "Date de fin",
