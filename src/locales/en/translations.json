@@ -1,12 +1,6 @@
 {
   "AppName": "Safe Streets Dashboard",
   "AppTitle": "Safe Streets Dashboard",
-  "MetaKeywords": [
-    "road safety",
-    "Halton",
-    "collision data",
-    "traffic incidents"
-  ],
   "IncidentType": "Incident Type",
   "StartDate": "Start Date",
   "EndDate": "End Date",
