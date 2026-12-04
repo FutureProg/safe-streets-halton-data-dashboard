@@ -1,9 +1,22 @@
 "use server";
 
+import { notFound } from "next/navigation";
+
 import { findByCaseNo } from "@/db/cases";
 import { findIncidents } from "@/db/incidentSearch";
-import type { CaseResponseBody, DataResponseBody } from "./common";
-import { CaseQuerySchema, DataQuerySchema } from "./schemas";
+import { listIntersections } from "@/db/intersectionList";
+import { getFlag } from "@/lib/flags/flags.server";
+import { INTERSECTION_MODE_FLAG } from "../lib/flags/keys";
+import type {
+  CaseResponseBody,
+  DataResponseBody,
+  IntersectionsResponseBody,
+} from "./common";
+import {
+  CaseQuerySchema,
+  DataQuerySchema,
+  IntersectionsQuerySchema,
+} from "./schemas";
 
 /**
  * Server actions are public POST endpoints: anyone can call them with any
@@ -31,4 +44,16 @@ export async function searchIncidents(
 export async function lookupCase(input: unknown): Promise<CaseResponseBody> {
   const { caseNo } = CaseQuerySchema.parse(input);
   return { data: await findByCaseNo(caseNo) };
+}
+
+/**
+ * Every intersection, for the map's intersection mode. Takes no input. Responds
+ * with a 404 while the intersection mode flag is off.
+ */
+export async function searchIntersections(
+  input?: unknown,
+): Promise<IntersectionsResponseBody> {
+  IntersectionsQuerySchema.parse(input ?? {});
+  if (!(await getFlag(INTERSECTION_MODE_FLAG, false))) notFound();
+  return { data: await listIntersections() };
 }

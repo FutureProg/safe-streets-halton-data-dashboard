@@ -5,6 +5,7 @@ import { createActorContext } from "@xstate/react";
 import { Location, groupLocations } from "./locations";
 import { searchIncidents } from "../actions";
 import { ClientSideFilters, DataResponseBody } from "../common";
+import type { MarkerIntersection } from "@/lib/intersectionMarkers";
 
 export type FetchDataParams = {
   city: string[];
@@ -52,6 +53,9 @@ const mapDataMachine = setup({
       error?: any;
       locations?: Location[];
       selectedLocationKey?: string | null;
+      /** Intersection mode: markers for intersections instead of incidents. */
+      intersectionMode?: boolean;
+      selectedIntersection?: MarkerIntersection | null;
       /** Bumped on every selection so the map re-centres even on the same row. */
       focusRequest?: number;
       clientFilters?: ClientSideFilters;
@@ -62,7 +66,10 @@ const mapDataMachine = setup({
       | { type: "request"; params: FetchDataParams; source?: "auto" | "user" }
       | { type: "filterClient"; filters: ClientSideFilters }
       | { type: "selectLocation"; key: string }
-      | { type: "clearLocation" },
+      | { type: "clearLocation" }
+      | { type: "setIntersectionMode"; on: boolean }
+      | { type: "selectIntersection"; intersection: MarkerIntersection }
+      | { type: "clearIntersection" },
     input: {} as FetchDataParams,
   },
   actions: {
@@ -91,6 +98,25 @@ const mapDataMachine = setup({
     },
     clearLocation: {
       actions: assign({ selectedLocationKey: null }),
+    },
+    // Entering the mode hides incident pins, so drop their selection; leaving
+    // clears the selected intersection.
+    setIntersectionMode: {
+      actions: assign({
+        intersectionMode: ({ event }) => event.on,
+        selectedLocationKey: null,
+        selectedIntersection: null,
+      }),
+    },
+    selectIntersection: {
+      guard: ({ context }) => Boolean(context.intersectionMode),
+      actions: assign({
+        selectedIntersection: ({ event }) => event.intersection,
+        focusRequest: ({ context }) => (context.focusRequest ?? 0) + 1,
+      }),
+    },
+    clearIntersection: {
+      actions: assign({ selectedIntersection: null }),
     },
   },
 

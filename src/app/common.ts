@@ -1,4 +1,5 @@
 import type { HRPSDataModel } from "@/db/models";
+import type { MarkerIntersection } from "@/lib/intersectionMarkers";
 
 export type HTMLInputOption = {
   label: string;
@@ -38,4 +39,9 @@ export type DataResponseBody = PagingResponseBody<DataRecord>;
 /** Response of `lookupCase`: every incident with the requested case number. */
 export interface CaseResponseBody {
   data: DataRecord[];
+}
+
+/** Response of `searchIntersections`. */
+export interface IntersectionsResponseBody {
+  data: MarkerIntersection[];
 }

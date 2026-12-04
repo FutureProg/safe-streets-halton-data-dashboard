@@ -50,5 +50,9 @@
   "CaseLookupFailed": "Impossible de rechercher ce dossier",
   "CaseLookupFailedDescription": "Une erreur s’est produite. Veuillez réessayer.",
   "CloseDialog": "Fermer",
-  "CaseLookupTitle": "Recherche de dossier"
+  "CaseLookupTitle": "Recherche de dossier",
+  "Intersections": "Intersections",
+  "Incidents": "Incidents",
+  "MapModes": "Modes de la carte",
+  "CloseIntersection": "Fermer l’intersection"
 }

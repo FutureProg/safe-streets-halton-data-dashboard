@@ -49,5 +49,9 @@
   "CaseLookupFailed": "Couldn't look up that case",
   "CaseLookupFailedDescription": "Something went wrong. Please try again.",
   "CloseDialog": "Close",
-  "CaseLookupTitle": "Case lookup"
+  "CaseLookupTitle": "Case lookup",
+  "Intersections": "Intersections",
+  "Incidents": "Incidents",
+  "MapModes": "Map modes",
+  "CloseIntersection": "Close intersection"
 }

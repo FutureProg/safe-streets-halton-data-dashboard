@@ -89,3 +89,6 @@ export const CaseQuerySchema = z.object({
     ),
 });
 export type CaseQuery = z.output<typeof CaseQuerySchema>;
+
+/** The intersection list takes no input; stray keys are rejected. */
+export const IntersectionsQuerySchema = z.object({}).strict();
