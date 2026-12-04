@@ -3,6 +3,8 @@
 import { findByCaseNo } from "@/db/cases";
 import { findIncidents } from "@/db/incidentSearch";
 import { listIntersections } from "@/db/intersectionList";
+import { getFlag } from "@/lib/flags/flags.server";
+import { INTERSECTION_MODE_FLAG } from "../lib/flags/keys";
 import type {
   CaseResponseBody,
   DataResponseBody,
@@ -42,10 +44,14 @@ export async function lookupCase(input: unknown): Promise<CaseResponseBody> {
   return { data: await findByCaseNo(caseNo) };
 }
 
-/** Every intersection, for the map's intersection mode. Takes no input. */
+/**
+ * Every intersection, for the map's intersection mode. Takes no input. Returns
+ * nothing while the intersection mode flag is off.
+ */
 export async function searchIntersections(
   input?: unknown,
 ): Promise<IntersectionsResponseBody> {
   IntersectionsQuerySchema.parse(input ?? {});
+  if (!(await getFlag(INTERSECTION_MODE_FLAG, false))) return { data: [] };
   return { data: await listIntersections() };
 }

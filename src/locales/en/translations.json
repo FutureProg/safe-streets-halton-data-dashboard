@@ -51,5 +51,7 @@
   "CloseDialog": "Close",
   "CaseLookupTitle": "Case lookup",
   "Intersections": "Intersections",
+  "Incidents": "Incidents",
+  "MapModes": "Map modes",
   "CloseIntersection": "Close intersection"
 }
