@@ -24,7 +24,7 @@ jobs:
           # Bug vs feature uses GitHub's built-in issue types, not labels.
           # Triage state (used by the triage skill)
           label "needs-triage"    "ededed" "Not looked at yet"
-          label "needs-info"      "fbca04" "Waiting on more detail from the reporter"
+          label "needs-info"      "fbca04" "Waiting on an answer: from the reporter, or from Nick on a PR"
           label "ready-for-agent" "0e8a16" "Spec approved; an AI agent can build it"
           label "ready-for-human" "5319e7" "Spec approved; needs a person to build it"
           label "wontfix"         "ffffff" "Not going to be done"
