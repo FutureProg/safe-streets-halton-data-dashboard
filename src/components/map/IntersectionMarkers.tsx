@@ -58,6 +58,34 @@ const readView = (map: L.Map) => {
   };
 };
 
+function IntersectionMarker({
+  item,
+  townLabel,
+  isSelected,
+  onSelect,
+}: {
+  item: MarkerIntersection;
+  townLabel: string;
+  isSelected: boolean;
+  onSelect: (item: MarkerIntersection) => void;
+}) {
+  // Keep the icon object stable so pans and zooms don't rebuild every marker.
+  const icon = useMemo(
+    () => makeIcon(item, townLabel, isSelected),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [item.roadTier, item.label, townLabel, isSelected],
+  );
+  return (
+    <Marker
+      position={[item.latitude, item.longitude]}
+      icon={icon}
+      keyboard={false}
+      zIndexOffset={isSelected ? 1000 : 0}
+      eventHandlers={{ click: () => onSelect(item) }}
+    />
+  );
+}
+
 /** Intersection mode: markers by zoom, capped to the busiest in view. */
 export default function IntersectionMarkers() {
   const map = useMap();
@@ -99,22 +127,17 @@ export default function IntersectionMarkers() {
 
   return (
     <>
-      {markers.map((item) => {
-        const isSelected = item.intersectionId === selected?.intersectionId;
-        return (
-          <Marker
-            key={`${item.intersectionId}-${isSelected}`}
-            position={[item.latitude, item.longitude]}
-            icon={makeIcon(item, cityLabel(item.town), isSelected)}
-            keyboard={false}
-            zIndexOffset={isSelected ? 1000 : 0}
-            eventHandlers={{
-              click: () =>
-                actor.send({ type: "selectIntersection", intersection: item }),
-            }}
-          />
-        );
-      })}
+      {markers.map((item) => (
+        <IntersectionMarker
+          key={item.intersectionId}
+          item={item}
+          townLabel={cityLabel(item.town)}
+          isSelected={item.intersectionId === selected?.intersectionId}
+          onSelect={(intersection) =>
+            actor.send({ type: "selectIntersection", intersection })
+          }
+        />
+      ))}
     </>
   );
 }
