@@ -1,3 +1,4 @@
+"use client";
 import { XIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

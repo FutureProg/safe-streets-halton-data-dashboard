@@ -1,5 +1,7 @@
 "use server";
 
+import { notFound } from "next/navigation";
+
 import { findByCaseNo } from "@/db/cases";
 import { findIncidents } from "@/db/incidentSearch";
 import { listIntersections } from "@/db/intersectionList";
@@ -45,13 +47,13 @@ export async function lookupCase(input: unknown): Promise<CaseResponseBody> {
 }
 
 /**
- * Every intersection, for the map's intersection mode. Takes no input. Returns
- * nothing while the intersection mode flag is off.
+ * Every intersection, for the map's intersection mode. Takes no input. Responds
+ * with a 404 while the intersection mode flag is off.
  */
 export async function searchIntersections(
   input?: unknown,
 ): Promise<IntersectionsResponseBody> {
   IntersectionsQuerySchema.parse(input ?? {});
-  if (!(await getFlag(INTERSECTION_MODE_FLAG, false))) return { data: [] };
+  if (!(await getFlag(INTERSECTION_MODE_FLAG, false))) notFound();
   return { data: await listIntersections() };
 }

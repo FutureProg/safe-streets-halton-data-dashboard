@@ -1,3 +1,4 @@
+"use client";
 import { MapPinIcon } from "lucide-react";
 import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";

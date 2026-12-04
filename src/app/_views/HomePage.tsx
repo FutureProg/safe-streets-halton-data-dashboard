@@ -8,12 +8,9 @@ import LoadingIndicator from "./LoadingIndicator";
 import LocationsCard from "./LocationsCard";
 import LocationList, { useTotalIncidents } from "./LocationList";
 import IncidentPanel from "./IncidentPanel";
-import IntersectionPanel from "./IntersectionPanel";
-import MapModes from "./MapModes";
-import { availableModes } from "@/lib/mapModes";
 import { MapPinIcon, SlidersHorizontalIcon } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import { StaticValuesContext } from "../StaticValuesContext";
 import { MapDataContext } from "../_state/MapDataState";
 import { useTranslation } from "react-i18next";
@@ -33,20 +30,26 @@ const MapMakerCluster = dynamic(
   { ssr: false },
 );
 
-const IntersectionMarkers = dynamic(
-  () => import("@/components/map/IntersectionMarkers"),
-  { ssr: false },
-);
-
 const MapFocus = dynamic(() => import("@/components/map/MapFocus"), {
   ssr: false,
 });
 
-/** The map page. `intersectionModeEnabled` is the server-read feature flag. */
+/**
+ * Everything intersection mode adds to the page. The server builds this only
+ * when the feature flag is on, so the flag itself never reaches the browser.
+ */
+export type IntersectionModeSlots = {
+  modeButtons: ReactNode;
+  markers: ReactNode;
+  sheetPanel: ReactNode;
+  cardPanel: ReactNode;
+};
+
+/** The map page. `intersectionMode` is only passed when the server allows it. */
 export default function HomePage({
-  intersectionModeEnabled,
+  intersectionMode: slots,
 }: {
-  intersectionModeEnabled: boolean;
+  intersectionMode?: IntersectionModeSlots;
 }) {
   const { t: translate } = useTranslation();
   const staticValues = useContext(StaticValuesContext);
@@ -58,23 +61,22 @@ export default function HomePage({
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isLocationsOpen, setIsLocationsOpen] = useState(false);
   const totalIncidents = useTotalIncidents();
-  const intersectionMode = MapDataContext.useSelector((snapshot) =>
+  const intersectionModeOn = MapDataContext.useSelector((snapshot) =>
     Boolean(snapshot.context.intersectionMode),
   );
-
-  const modes = availableModes(intersectionModeEnabled);
+  const showIntersections = Boolean(slots) && intersectionModeOn;
 
   // Escape leaves intersection mode, unless something else (a sheet or dialog)
   // already used the key.
   useEffect(() => {
-    if (!intersectionModeEnabled || !intersectionMode) return;
+    if (!showIntersections) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented)
         mapDataActor.send({ type: "setIntersectionMode", on: false });
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [intersectionModeEnabled, intersectionMode, mapDataActor]);
+  }, [showIntersections, mapDataActor]);
 
   const [formValues, setFormValues] = useFilterFormValues();
   const [incidentTypes, setIncidentTypes] = useState(() =>
@@ -107,23 +109,19 @@ export default function HomePage({
     <main>
       <div className="absolute inset-0 z-0">
         <BaseMap>
-          {intersectionModeEnabled && intersectionMode ? (
-            <IntersectionMarkers />
-          ) : (
-            <MapMakerCluster />
-          )}
+          {showIntersections ? slots?.markers : <MapMakerCluster />}
           <MapFocus />
         </BaseMap>
       </div>
       <div className="pointer-events-none absolute inset-x-3 inset-y-5 z-10">
         <div className="absolute left-0 flex flex-row gap-3 *:pointer-events-auto">
           <MenuPanel />
-          {!isSmallerScreen ? <MapModes modes={modes} /> : null}
+          {!isSmallerScreen ? slots?.modeButtons : null}
         </div>
         {isSmallerScreen ? (
           <>
             <div className="pointer-events-auto absolute bottom-0 left-0 max-w-full">
-              <MapModes modes={modes} />
+              {slots?.modeButtons}
             </div>
             <div className="pointer-events-auto absolute right-0 flex gap-2">
               <SheetTrigger
@@ -182,8 +180,8 @@ export default function HomePage({
         )}
       </div>
       {isSmallerScreen ? (
-        intersectionModeEnabled && intersectionMode ? (
-          <IntersectionPanel variant="sheet" />
+        showIntersections ? (
+          slots?.sheetPanel
         ) : (
           <IncidentPanel
             variant="sheet"
@@ -192,8 +190,8 @@ export default function HomePage({
         )
       ) : (
         <div className="pointer-events-none absolute inset-x-3 bottom-5 z-10">
-          {intersectionModeEnabled && intersectionMode ? (
-            <IntersectionPanel variant="card" />
+          {showIntersections ? (
+            slots?.cardPanel
           ) : (
             <IncidentPanel variant="card" />
           )}

@@ -31,9 +31,11 @@ describe("searchIntersections", () => {
     mocks.listIntersections.mockReset().mockResolvedValue(sample);
   });
 
-  test("with the flag off, returns nothing and never reads the database", async () => {
+  test("with the flag off, responds as not found and never reads the database", async () => {
     mocks.getFlag.mockResolvedValue(false);
-    expect(await searchIntersections({})).toEqual({ data: [] });
+    await expect(searchIntersections({})).rejects.toMatchObject({
+      digest: expect.stringContaining("404"),
+    });
     expect(mocks.getFlag).toHaveBeenCalledWith(
       "SSHD-3-intersection-mode",
       false,
