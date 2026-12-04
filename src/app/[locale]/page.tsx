@@ -103,12 +103,13 @@ export default function Home() {
         </BaseMap>
       </div>
       <div className="pointer-events-none absolute inset-x-3 inset-y-5 z-10">
-        <div className="absolute left-0 flex flex-col gap-3 *:pointer-events-auto">
+        <div className="absolute left-0 flex flex-row gap-3 *:pointer-events-auto">
           <MenuPanel />
+          {!isSmallerScreen ? <IntersectionToggle /> : null}
         </div>
         {isSmallerScreen ? (
           <>
-            <div className="pointer-events-auto absolute top-14 right-0">
+            <div className="pointer-events-auto absolute bottom-0 left-0">
               <IntersectionToggle />
             </div>
             <div className="pointer-events-auto absolute right-0 flex gap-2">
@@ -160,9 +161,6 @@ export default function Home() {
           </>
         ) : (
           <>
-            <div className="pointer-events-auto absolute top-0 right-72">
-              <IntersectionToggle />
-            </div>
             <div className="absolute inset-y-0 right-0 flex flex-col items-end gap-3 *:pointer-events-auto">
               <FilterPanels values={filters} onValuesChange={onFiltersChange} />
               <LocationsCard />
