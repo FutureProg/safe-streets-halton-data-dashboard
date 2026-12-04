@@ -96,6 +96,7 @@ The retro only suggests. Nick decides what to change, including whether the Auto
 ## Fixing review findings
 
 - **Claude's own PRs fix themselves, up to 2 rounds.** When the review says "Needs changes" on a PR the build opened, the `fix` job in `claude-review.yml` has Claude fix the findings, reply on each inline comment, and push. Claude's push gets a fresh review (other pushes don't). If the review still says "Needs changes" after 2 rounds, or a round pushes nothing or fails, the PR gets `ready-for-human` and waits for Nick.
+- **Questions for Nick go through `needs-info`.** The reviewer and the fixer ask in context, in their own comments (inline or summary), on a line starting "**Question for Nick:**". A review that says "Needs a closer human look" counts too. The workflow spots that, labels the PR `needs-info` and @mentions Nick. The fix and auto-merge jobs stay off while the label is on. Nick answers in a comment (and updates the issue if the spec changes), then removes the label. Only his removal counts. It starts a fix round that reads his answer and the linked issue, with a fresh budget of 2 rounds. If he removes the label without answering, Claude asks again.
 - **`@claude` on any PR.** Nick can write `@claude` in a PR comment, a review, or a reply on a review comment, for example "@claude fix the review comments" (`claude-mention.yml`). Claude answers there and pushes any code changes to the PR's branch. Only Nick's comments start a run, because this repo is public.
 
 ## Limits
