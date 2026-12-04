@@ -494,6 +494,11 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           allowed_bots: claude
+          # The action blocks commands that run the PR's code (vp check, tests) on
+          # PRs whose author it can't confirm has write access, and that includes
+          # claude[bot]. This job only runs on PRs from claude[bot] on this repo's
+          # own branches (see its `if`), so lifting the block is safe here.
+          restrict_untrusted_prs: false
           display_report: true
           plugin_marketplaces: https://github.com/mattpocock/skills.git
           plugins: mattpocock-skills@mattpocock

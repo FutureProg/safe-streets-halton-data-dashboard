@@ -77,6 +77,11 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # The action blocks commands that run the PR's code (vp check, tests) on
+          # PRs whose author it can't confirm has write access, and that includes
+          # claude[bot]. Lift that for Claude's own PRs only, so Nick's @claude
+          # can't run a fork's code with secrets.
+          restrict_untrusted_prs: ${{ (github.event.issue.user.login || github.event.pull_request.user.login) != 'claude[bot]' }}
           track_progress: true
           plugin_marketplaces: https://github.com/mattpocock/skills.git
           plugins: mattpocock-skills@mattpocock
