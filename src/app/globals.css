@@ -322,3 +322,34 @@ html:active-view-transition-type(
     animation: none !important;
   }
 }
+
+/* Intersection mode markers: white dots ringed in the primary colour. */
+.intersection-marker {
+  background: none;
+  border: 0;
+}
+.ix {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 9999px;
+  background: #fff;
+  border: 2px solid var(--primary);
+  box-sizing: border-box;
+  box-shadow: 0 1px 3px #0003;
+}
+.ix-local {
+  border-width: 1.5px;
+}
+.ix-sel {
+  background: var(--primary);
+  box-shadow:
+    0 0 0 5px color-mix(in oklch, var(--primary), transparent 70%),
+    0 1px 3px #0003;
+}
+.ix:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}

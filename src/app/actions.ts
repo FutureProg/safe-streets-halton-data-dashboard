@@ -2,8 +2,17 @@
 
 import { findByCaseNo } from "@/db/cases";
 import { findIncidents } from "@/db/incidentSearch";
-import type { CaseResponseBody, DataResponseBody } from "./common";
-import { CaseQuerySchema, DataQuerySchema } from "./schemas";
+import { listIntersections } from "@/db/intersectionList";
+import type {
+  CaseResponseBody,
+  DataResponseBody,
+  IntersectionsResponseBody,
+} from "./common";
+import {
+  CaseQuerySchema,
+  DataQuerySchema,
+  IntersectionsQuerySchema,
+} from "./schemas";
 
 /**
  * Server actions are public POST endpoints: anyone can call them with any
@@ -31,4 +40,12 @@ export async function searchIncidents(
 export async function lookupCase(input: unknown): Promise<CaseResponseBody> {
   const { caseNo } = CaseQuerySchema.parse(input);
   return { data: await findByCaseNo(caseNo) };
+}
+
+/** Every intersection, for the map's intersection mode. Takes no input. */
+export async function searchIntersections(
+  input?: unknown,
+): Promise<IntersectionsResponseBody> {
+  IntersectionsQuerySchema.parse(input ?? {});
+  return { data: await listIntersections() };
 }

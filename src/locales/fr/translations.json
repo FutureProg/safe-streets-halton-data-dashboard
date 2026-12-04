@@ -50,5 +50,7 @@
   "CaseLookupFailed": "Impossible de rechercher ce dossier",
   "CaseLookupFailedDescription": "Une erreur s’est produite. Veuillez réessayer.",
   "CloseDialog": "Fermer",
-  "CaseLookupTitle": "Recherche de dossier"
+  "CaseLookupTitle": "Recherche de dossier",
+  "Intersections": "Intersections",
+  "CloseIntersection": "Fermer l’intersection"
 }

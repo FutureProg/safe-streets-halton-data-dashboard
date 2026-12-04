@@ -8,6 +8,8 @@ import LoadingIndicator from "../_views/LoadingIndicator";
 import LocationsCard from "../_views/LocationsCard";
 import LocationList, { useTotalIncidents } from "../_views/LocationList";
 import IncidentPanel from "../_views/IncidentPanel";
+import IntersectionPanel from "../_views/IntersectionPanel";
+import IntersectionToggle from "../_views/IntersectionToggle";
 import { MapPinIcon, SlidersHorizontalIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useContext, useEffect, useState } from "react";
@@ -30,6 +32,11 @@ const MapMakerCluster = dynamic(
   { ssr: false },
 );
 
+const IntersectionMarkers = dynamic(
+  () => import("@/components/map/IntersectionMarkers"),
+  { ssr: false },
+);
+
 const MapFocus = dynamic(() => import("@/components/map/MapFocus"), {
   ssr: false,
 });
@@ -45,6 +52,20 @@ export default function Home() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isLocationsOpen, setIsLocationsOpen] = useState(false);
   const totalIncidents = useTotalIncidents();
+  const intersectionMode = MapDataContext.useSelector((snapshot) =>
+    Boolean(snapshot.context.intersectionMode),
+  );
+
+  // Escape leaves intersection mode.
+  useEffect(() => {
+    if (!intersectionMode) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape")
+        mapDataActor.send({ type: "setIntersectionMode", on: false });
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [intersectionMode, mapDataActor]);
 
   const [formValues, setFormValues] = useFilterFormValues();
   const [incidentTypes, setIncidentTypes] = useState(() =>
@@ -77,7 +98,7 @@ export default function Home() {
     <main>
       <div className="absolute inset-0 z-0">
         <BaseMap>
-          <MapMakerCluster />
+          {intersectionMode ? <IntersectionMarkers /> : <MapMakerCluster />}
           <MapFocus />
         </BaseMap>
       </div>
@@ -86,67 +107,85 @@ export default function Home() {
           <MenuPanel />
         </div>
         {isSmallerScreen ? (
-          <div className="pointer-events-auto absolute right-0 flex gap-2">
-            <SheetTrigger
-              isOpen={isLocationsOpen}
-              onOpenChange={setIsLocationsOpen}
-            >
-              <Button variant="secondary" size="lg">
-                <MapPinIcon />
-                {translate("Locations")}
-              </Button>
-              <SheetContent side="bottom" className="max-h-[85dvh]">
-                <SheetHeader>
-                  <SheetTitle>{translate("Locations")}</SheetTitle>
-                  <SheetDescription>
-                    {translate("IncidentCount", { count: totalIncidents })}
-                    {" · "}
-                    {translate("LocationsDescription")}
-                  </SheetDescription>
-                </SheetHeader>
-                <div className="overflow-y-auto pb-6">
-                  <LocationList onSelect={() => setIsLocationsOpen(false)} />
-                </div>
-              </SheetContent>
-            </SheetTrigger>
-            <SheetTrigger isOpen={isSheetOpen} onOpenChange={setIsSheetOpen}>
-              <Button variant="secondary" size="lg">
-                <SlidersHorizontalIcon />
-                {translate("Filters")}
-              </Button>
-              <SheetContent side="bottom" className="max-h-[85dvh]">
-                <SheetHeader>
-                  <SheetTitle>{translate("Filters")}</SheetTitle>
-                  <SheetDescription>
-                    {translate("FiltersDescription")}
-                  </SheetDescription>
-                </SheetHeader>
-                <div className="overflow-y-auto px-6 pb-6">
-                  <FilterPanels
-                    embedded
-                    values={filters}
-                    onValuesChange={onFiltersChange}
-                    onSearch={() => setIsSheetOpen(false)}
-                  />
-                </div>
-              </SheetContent>
-            </SheetTrigger>
-          </div>
+          <>
+            <div className="pointer-events-auto absolute top-14 right-0">
+              <IntersectionToggle />
+            </div>
+            <div className="pointer-events-auto absolute right-0 flex gap-2">
+              <SheetTrigger
+                isOpen={isLocationsOpen}
+                onOpenChange={setIsLocationsOpen}
+              >
+                <Button variant="secondary" size="lg">
+                  <MapPinIcon />
+                  {translate("Locations")}
+                </Button>
+                <SheetContent side="bottom" className="max-h-[85dvh]">
+                  <SheetHeader>
+                    <SheetTitle>{translate("Locations")}</SheetTitle>
+                    <SheetDescription>
+                      {translate("IncidentCount", { count: totalIncidents })}
+                      {" · "}
+                      {translate("LocationsDescription")}
+                    </SheetDescription>
+                  </SheetHeader>
+                  <div className="overflow-y-auto pb-6">
+                    <LocationList onSelect={() => setIsLocationsOpen(false)} />
+                  </div>
+                </SheetContent>
+              </SheetTrigger>
+              <SheetTrigger isOpen={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                <Button variant="secondary" size="lg">
+                  <SlidersHorizontalIcon />
+                  {translate("Filters")}
+                </Button>
+                <SheetContent side="bottom" className="max-h-[85dvh]">
+                  <SheetHeader>
+                    <SheetTitle>{translate("Filters")}</SheetTitle>
+                    <SheetDescription>
+                      {translate("FiltersDescription")}
+                    </SheetDescription>
+                  </SheetHeader>
+                  <div className="overflow-y-auto px-6 pb-6">
+                    <FilterPanels
+                      embedded
+                      values={filters}
+                      onValuesChange={onFiltersChange}
+                      onSearch={() => setIsSheetOpen(false)}
+                    />
+                  </div>
+                </SheetContent>
+              </SheetTrigger>
+            </div>
+          </>
         ) : (
-          <div className="absolute inset-y-0 right-0 flex flex-col items-end gap-3 *:pointer-events-auto">
-            <FilterPanels values={filters} onValuesChange={onFiltersChange} />
-            <LocationsCard />
-          </div>
+          <>
+            <div className="pointer-events-auto absolute top-0 right-72">
+              <IntersectionToggle />
+            </div>
+            <div className="absolute inset-y-0 right-0 flex flex-col items-end gap-3 *:pointer-events-auto">
+              <FilterPanels values={filters} onValuesChange={onFiltersChange} />
+              <LocationsCard />
+            </div>
+          </>
         )}
       </div>
       {isSmallerScreen ? (
-        <IncidentPanel
-          variant="sheet"
-          onBack={() => setIsLocationsOpen(true)}
-        />
+        intersectionMode ? (
+          <IntersectionPanel variant="sheet" />
+        ) : (
+          <IncidentPanel
+            variant="sheet"
+            onBack={() => setIsLocationsOpen(true)}
+          />
+        )
       ) : (
         <div className="pointer-events-none absolute inset-x-3 bottom-5 z-10">
-          <IncidentPanel variant="card" />
+          {intersectionMode ? (
+            <IntersectionPanel variant="card" />
+          ) : (
+            <IncidentPanel variant="card" />
+          )}
         </div>
       )}
       <LoadingIndicator />

@@ -1,7 +1,12 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { encodeCursor } from "../db/pagination";
-import { CaseQuerySchema, DataQuerySchema, MAX_PAGE_SIZE } from "./schemas";
+import {
+  CaseQuerySchema,
+  DataQuerySchema,
+  IntersectionsQuerySchema,
+  MAX_PAGE_SIZE,
+} from "./schemas";
 
 const parse = (input: Record<string, unknown>) =>
   DataQuerySchema.safeParse(input);
@@ -65,5 +70,14 @@ describe("CaseQuerySchema", () => {
     ["too long", { caseNo: "x".repeat(65) }],
   ])("rejects a %s case number", (_name, input) => {
     expect(parseCase(input).success).toBe(false);
+  });
+});
+
+describe("IntersectionsQuerySchema", () => {
+  test("accepts an empty object and rejects stray keys", () => {
+    expect(IntersectionsQuerySchema.safeParse({}).success).toBe(true);
+    expect(IntersectionsQuerySchema.safeParse({ town: "x" }).success).toBe(
+      false,
+    );
   });
 });
