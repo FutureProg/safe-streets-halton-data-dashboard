@@ -174,7 +174,7 @@ jobs:
       actions: read
     outputs:
       verdict: ${{ steps.verdict.outputs.verdict }}
-      question: ${{ steps.verdict.outputs.question }}
+      questions: ${{ steps.verdict.outputs.questions }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -205,7 +205,7 @@ jobs:
             --model sonnet
             --max-turns 40
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh issue view:*),Read,Grep,Glob,Task,Agent"
-            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["looks-good","needs-changes","needs-human"]},"question":{"type":"string"}},"required":["verdict"]}'
+            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["looks-good","needs-changes","needs-human"]},"questions":{"type":"array","items":{"type":"string"}}},"required":["verdict"]}'
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
@@ -263,8 +263,9 @@ jobs:
                Blocking or Should fix and you'd be happy for it to merge without
                a person reading it; "needs-changes" if anything should be fixed;
                otherwise "needs-human". For "needs-human", also return
-               `question`: one or two plain sentences saying what Nick needs to
-               decide or tell you. Use "needs-human" for a call only Nick can
+               `questions`: a list with one short plain question per thing Nick
+               needs to decide or tell you (keep each to one or two sentences,
+               and ask only what you need). Use "needs-human" for a call only Nick can
                make (product direction, an unclear spec), not for code you
                could fix.
 
@@ -279,9 +280,8 @@ jobs:
         run: |
           verdict=$(printf '%s' "$RESULT" | jq -r '.verdict // empty' 2>/dev/null || true)
           echo "verdict=${verdict:-unknown}" >> "$GITHUB_OUTPUT"
-          question=$(printf '%s' "$RESULT" | jq -r '.question // empty' 2>/dev/null || true)
-          delim="Q_$(date +%s%N)"
-          printf 'question<<%s\n%s\n%s\n' "$delim" "$question" "$delim" >> "$GITHUB_OUTPUT"
+          questions=$(printf '%s' "$RESULT" | jq -c '[.questions // [] | .[] | strings]' 2>/dev/null || echo '[]')
+          echo "questions=$questions" >> "$GITHUB_OUTPUT"
 
       # Remove the "reviewing" note once the review is up. If the review failed,
       # turn the note into a pointer to the run instead.
@@ -349,12 +349,13 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       PR: ${{ github.event.pull_request.number }}
-      QUESTION: ${{ needs.review.outputs.question }}
+      QUESTIONS: ${{ needs.review.outputs.questions }}
     steps:
       - name: Label the PR and ask Nick
         run: |
           gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-label needs-info
-          q=${QUESTION:-"The review wants a person to take a closer look. See the review summary above."}
+          q=$(printf '%s' "${QUESTIONS:-[]}" | jq -r 'to_entries | map("\(.key + 1). \(.value)") | join("\n")' 2>/dev/null || true)
+          q=${q:-"The review wants a person to take a closer look. See the review summary above."}
           printf '<!-- claude-needs-info -->\n@FutureProg, the review needs your call on this one:\n\n%s\n\nReply here (and update the issue if the spec changes), then remove the `needs-info` label. That starts a fix round that reads your answer. Until then Claude won'"'"'t push fixes or auto-merge.\n' \
             "$(printf '%s' "$q" | sed 's/@/@\xe2\x80\x8b/g')" > ask.md
           gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file ask.md
@@ -492,7 +493,7 @@ jobs:
             --model sonnet
             --max-turns 60
             --allowedTools "Read,Edit,Write,Glob,Grep,Skill,Bash(pnpm exec vp check:*),Bash(pnpm exec vp test:*),Bash(pnpm run test:unit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git rm:*),Bash(git mv:*),Bash(git push origin HEAD:${{ github.event.pull_request.head.ref }}),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*)"
-            --json-schema '{"type":"object","properties":{"pushed":{"type":"boolean"},"summary":{"type":"string"},"needs_info":{"type":"boolean"},"question":{"type":"string"},"replies":{"type":"array","items":{"type":"object","properties":{"comment_id":{"type":"integer"},"body":{"type":"string"}},"required":["comment_id","body"]}}},"required":["pushed","summary","replies"]}'
+            --json-schema '{"type":"object","properties":{"pushed":{"type":"boolean"},"summary":{"type":"string"},"needs_info":{"type":"boolean"},"questions":{"type":"array","items":{"type":"string"}},"replies":{"type":"array","items":{"type":"object","properties":{"comment_id":{"type":"integer"},"body":{"type":"string"}},"required":["comment_id","body"]}}},"required":["pushed","summary","replies"]}'
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
@@ -532,10 +533,10 @@ jobs:
                If nothing needed changing, don't push.
             4. If a finding needs a decision only Nick can make (or he removed
                `needs-info` without answering), don't guess: return needs_info
-               true and a short plain question for him.
+               true and a list of short plain questions for him, one per decision.
                Return:
                - needs_info: true only for the case above, else false.
-               - question: that question, or an empty string.
+               - questions: those questions, or an empty list.
                - pushed: whether you pushed a commit.
                - replies: one per inline finding (by comment_id), one or two
                  plain sentences on what you changed, or why you didn't.
@@ -574,7 +575,8 @@ jobs:
           if [ "$needs_info" = "true" ]; then
             # A decision for Nick: label and ask, same as a needs-human review.
             gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-label needs-info
-            q=$(printf '%s' "$RESULT" | jq -r '.question // "Claude needs your call on one of the findings."' | sed 's/@/@\xe2\x80\x8b/g')
+            q=$(printf '%s' "$RESULT" | jq -r '[.questions // [] | .[] | strings] | to_entries | map("\(.key + 1). \(.value)") | join("\n")' | sed 's/@/@\xe2\x80\x8b/g')
+            q=${q:-"Claude needs your call on one of the findings."}
             printf '<!-- claude-needs-info -->\n@FutureProg, a fix round needs your call:\n\n%s\n\nReply here, then remove the `needs-info` label to start the next round.\n' "$q" > ask.md
             gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file ask.md
             next="Waiting on Nick's answer (\`needs-info\`)."
