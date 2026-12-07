@@ -1,15 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import { availableModes, modeAfterKey } from "./mapModes";
-
-describe("availableModes", () => {
-  test("offers no modes while the flag is off", () => {
-    expect(availableModes(false)).toEqual([]);
-  });
-
-  test("lists Incidents first, then Intersections, while the flag is on", () => {
-    expect(availableModes(true)).toEqual(["incidents", "intersections"]);
-  });
-});
+import { modeAfterKey } from "./mapModes";
 
 describe("modeAfterKey", () => {
   const modes = ["incidents", "intersections"] as const;

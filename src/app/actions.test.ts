@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   listIntersections: vi.fn(),
 }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/flags/flags.server", () => ({ getFlag: mocks.getFlag }));
 vi.mock("@/db/intersectionList", () => ({
   listIntersections: mocks.listIntersections,

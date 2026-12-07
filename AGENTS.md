@@ -10,15 +10,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!--VITE PLUS START-->
 
-# Feature flags
-
-- Evaluate flags on the server with the server-only `getFlag()` helper (`src/lib/flags/flags.server.ts`). Pass only the resulting boolean to client components, so flag keys, SDK config and targeting rules never reach the browser.
-- Gate the server side too: every gated server action or route checks the flag itself, because hidden UI is not security (for example, intersection actions return nothing when `SSHD-3-intersection-mode` is off).
-- A flag-off component can still ship in the JS bundle unless it is kept out (a server component that isn't rendered, or code-splitting). Keep secrets out of flagged code.
-- Client-side checks are for UX only: read the server-provided boolean, and never make them the only guard.
-- Default to off, and fail closed when the flag can't be read.
-- Name flag keys `SSHD-<n>-<short-name>`.
-
 # Using Vite+, the Unified Toolchain for the Web
 
 This project is using Vite+, a unified toolchain built on top of Vite, Rolldown, Vitest, tsdown, Oxlint, Oxfmt, and Vite Task. Vite+ wraps runtime management, package management, and frontend tooling in a single global CLI called `vp`. Vite+ is distinct from Vite, and it invokes Vite through `vp dev` and `vp build`. Run `vp help` to print a list of commands and `vp <command> --help` for information about a specific command.

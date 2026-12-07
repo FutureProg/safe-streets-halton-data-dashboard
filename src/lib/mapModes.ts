@@ -2,12 +2,13 @@
 export type MapMode = "incidents" | "intersections";
 
 /**
- * The modes to offer. Intersection mode is behind a feature flag; with it off
- * there are no mode buttons at all and the map is as it always was.
+ * The modes offered while intersection mode is on. With the flag off the page
+ * renders no mode buttons at all (see `app/[locale]/page.tsx`).
  */
-export function availableModes(intersectionModeEnabled: boolean): MapMode[] {
-  return intersectionModeEnabled ? ["incidents", "intersections"] : [];
-}
+export const INTERSECTION_MODES: readonly MapMode[] = [
+  "incidents",
+  "intersections",
+];
 
 /**
  * The mode an arrow, Home or End key moves to, wrapping at the ends. Null for
