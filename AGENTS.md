@@ -8,6 +8,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+# Feature flags
+
+- Evaluate flags on the server with the server-only `getFlag()` helper (`src/lib/flags/flags.server.ts`). Pass only the resulting boolean to client components, so flag keys, SDK config and targeting rules never reach the browser.
+- Check flags through the named helpers in `src/lib/flags/features.server.ts` (`isIntersectionModeEnabled()`, `requireIntersectionMode()`), not by calling `getFlag` with a raw key in pages or actions. Add a helper there for each new flag, so its key and fallback live in one place.
+- Gate the server side too: every gated server action or route checks the flag itself, because hidden UI is not security (for example, intersection actions return nothing when `SSHD-3-intersection-mode` is off).
+- A flag-off component can still ship in the JS bundle unless it is kept out (a server component that isn't rendered, or code-splitting). Keep secrets out of flagged code.
+- Client-side checks are for UX only: read the server-provided boolean, and never make them the only guard.
+- Default to off, and fail closed when the flag can't be read.
+- Name flag keys `SSHD-<n>-<short-name>`.
+
 <!--VITE PLUS START-->
 
 # Using Vite+, the Unified Toolchain for the Web
