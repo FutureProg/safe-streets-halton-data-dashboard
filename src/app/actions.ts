@@ -1,12 +1,9 @@
 "use server";
 
-import { notFound } from "next/navigation";
-
 import { findByCaseNo } from "@/db/cases";
 import { findIncidents } from "@/db/incidentSearch";
 import { listIntersections } from "@/db/intersectionList";
-import { getFlag } from "@/lib/flags/flags.server";
-import { INTERSECTION_MODE_FLAG } from "../lib/flags/keys";
+import { requireIntersectionMode } from "../lib/flags/features.server";
 import type {
   CaseResponseBody,
   DataResponseBody,
@@ -54,6 +51,6 @@ export async function searchIntersections(
   input?: unknown,
 ): Promise<IntersectionsResponseBody> {
   IntersectionsQuerySchema.parse(input ?? {});
-  if (!(await getFlag(INTERSECTION_MODE_FLAG, false))) notFound();
+  await requireIntersectionMode();
   return { data: await listIntersections() };
 }

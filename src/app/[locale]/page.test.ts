@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 const mocks = vi.hoisted(() => ({ getFlag: vi.fn() }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/flags/flags.server", () => ({ getFlag: mocks.getFlag }));
 vi.mock("../_views/HomePage", () => ({ default: () => null }));
 vi.mock("../_views/MapModes", () => ({ default: () => null }));
