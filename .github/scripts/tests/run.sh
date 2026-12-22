@@ -108,8 +108,10 @@ check "newest bot marker wins" "released" \
   "$(mark "[{$bot,\"body\":\"<!-- factory:held-waiting -->\\nhi\"},{$bot,\"body\":\"<!-- factory:released -->\"}]")"
 check "a marker from someone else is ignored" "held-waiting" \
   "$(mark "[{$bot,\"body\":\"<!-- factory:held-waiting -->\"},{\"user\":{\"login\":\"stranger\"},\"body\":\"<!-- factory:released -->\"}]")"
-check "a comment without a marker is ignored" "" "$(mark "[{$bot,\"body\":\"just a note\"}]")"
-refute "no comments gives nothing" "held" "$(mark '[]')"
+none=$(mark "[{$bot,\"body\":\"just a note\"}]")
+check "a comment without a marker is ignored" "none" "${none:-none}"
+none=$(mark '[]')
+check "no comments gives nothing" "none" "${none:-none}"
 
 echo
 if [ "$fails" -gt 0 ]; then
