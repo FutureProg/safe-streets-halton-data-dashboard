@@ -87,6 +87,30 @@ check "a failed lookup is not marked" '"fixesAdvisory":false' \
   "$(printf '%s' "[$(vdep next 16.4.1 16.4.5)]" | ADVISORIES_FIXTURE=/nonexistent ./dependabot-advisories.sh 2>/dev/null)"
 rm -f "$advfix"
 
+# --- blockers-state.sh and last-factory-marker.sh ---------------------------
+blk() { printf '%s' "$1" | ./blockers-state.sh | tr '\n' ' '; }
+check "no blockers is clear" "clear" "$(blk '[]')"
+check "completed blockers are clear" "clear" \
+  "$(blk '[{"number":1,"state":"closed","state_reason":"completed"}]')"
+check "a closed blocker with no reason is clear" "clear" "$(blk '[{"number":1,"state":"closed"}]')"
+check "an open blocker waits" "waiting #2" \
+  "$(blk '[{"number":1,"state":"closed","state_reason":"completed"},{"number":2,"state":"open"}]')"
+check "an open blocker beats a not-planned one" "waiting #2" \
+  "$(blk '[{"number":1,"state":"closed","state_reason":"not_planned"},{"number":2,"state":"open"}]')"
+check "a not-planned blocker is stuck" "stuck #3" \
+  "$(blk '[{"number":3,"state":"closed","state_reason":"not_planned"}]')"
+check "a duplicate blocker is stuck" "stuck #4" \
+  "$(blk '[{"number":4,"state":"closed","state_reason":"duplicate"}]')"
+
+mark() { printf '%s' "$1" | ./last-factory-marker.sh; }
+bot='"user":{"login":"github-actions[bot]"}'
+check "newest bot marker wins" "released" \
+  "$(mark "[{$bot,\"body\":\"<!-- factory:held-waiting -->\\nhi\"},{$bot,\"body\":\"<!-- factory:released -->\"}]")"
+check "a marker from someone else is ignored" "held-waiting" \
+  "$(mark "[{$bot,\"body\":\"<!-- factory:held-waiting -->\"},{\"user\":{\"login\":\"stranger\"},\"body\":\"<!-- factory:released -->\"}]")"
+check "a comment without a marker is ignored" "" "$(mark "[{$bot,\"body\":\"just a note\"}]")"
+refute "no comments gives nothing" "held" "$(mark '[]')"
+
 echo
 if [ "$fails" -gt 0 ]; then
   echo "$fails failed"
