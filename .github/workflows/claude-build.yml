@@ -85,7 +85,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 1
+          # Full history on purpose. With a shallow clone, a push made after main moved
+          # during the run sends the shallow base commit as if it were new, and GitHub
+          # refuses it because that commit's files include .github/workflows/.
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -102,6 +105,7 @@ jobs:
         continue-on-error: true
         uses: anthropics/claude-code-action@v1
         with:
+          allowed_bots: "claude"
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             Summarise this GitHub issue in 3 to 5 plain words for a git branch name.
