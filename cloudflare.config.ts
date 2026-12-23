@@ -13,7 +13,7 @@ export default defineConfig({
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-11-02",
     compatibilityFlags: ["nodejs_compat"],
-    workersDev: false,
+    workersDev: true,
     previewUrls: true,
     domains: [
       {
