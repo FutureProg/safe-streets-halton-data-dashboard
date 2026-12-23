@@ -73,6 +73,8 @@ Every PR gets one `lane:` label and a short comment saying why.
 
 Plain rules (`.github/scripts/pr-lane-rules.sh`, always read from `main`) set the most relaxed lane a PR can get. Haiku then reads the diff and may make it stricter, never looser. A new push turns auto-merge off. Add the `ai-review` label to get a fresh review and lane.
 
+Claude's builds and fix rounds may edit files under `.github/`, but those PRs always land in Deep review, so they never auto-merge. The Claude GitHub App has no permission to push under `.github/workflows/`, so for a workflow change Claude puts the exact change in the PR description and Nick applies it. Also, the review can't read a PR that changes `claude-review.yml` itself, so that one needs a person.
+
 ### Dependabot PRs
 
 Dependabot opens security fixes as they come out and one round of version updates each Monday (`.github/dependabot.yml`). It waits 7 days after a release before suggesting it, except for security fixes. Dependabot runs can't use the Claude token, so `dependabot-lane.yml` sorts its PRs with plain rules only (`.github/scripts/dependabot-lane-rules.sh`):
