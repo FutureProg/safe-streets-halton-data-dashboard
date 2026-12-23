@@ -47,6 +47,16 @@ flowchart TD
 
 If the build gets stuck, it comments on the issue and swaps the label to `needs-info` (spec unclear) or `ready-for-human` (checks won't pass). Nothing merges without Nick.
 
+## Blocked issues
+
+You can add `ready-for-agent` to an issue that is still blocked by another issue (GitHub's "blocked by" relation). The build doesn't start yet:
+
+- `claude-build.yml` checks the blockers first. If any are open, it comments "Waiting on #N" and stops. The label stays on, so the issue list still shows it as queued.
+- `claude-unblock.yml` re-adds the label as the Claude GitHub App once every blocker is closed as completed, which starts the build. It runs when an issue closes, when a build finishes, daily at 14:17 UTC, and by hand.
+- It starts one issue at a time and only when no build is running, so a chain of issues builds in order.
+- If a blocker was closed as "not planned" or a duplicate, the issue stays held and Nick is tagged once. Re-add the label to go ahead.
+- The notes are hidden markers (`<!-- factory:... -->`) in comments by `github-actions[bot]`. Comments from anyone else are ignored.
+
 ## One-time setup on the Mac
 
 1. In Claude Code, install the skills: `claude plugin install mattpocock-skills@claude-plugins-official`
