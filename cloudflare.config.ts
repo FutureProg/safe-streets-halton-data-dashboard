@@ -36,6 +36,9 @@ export default defineConfig({
       issues: {
         enabled: true,
       },
+      traces: {
+        enabled: true,
+      },
     },
     env: {
       ASSETS: bindings.assets(),
